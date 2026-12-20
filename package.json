@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-anthrix",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n community nodes for Anthrix AI digital human campaigns, participants, invitations, sessions, and signed webhook triggers",
   "license": "MIT",
   "homepage": "https://anthrixai.com",
@@ -17,7 +17,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Anthrixai/n8n-nodes-anthrix.git"
+    "url": "git+https://github.com/Anthrixai/n8n-nodes-anthrix.git"
   },
   "bugs": {
     "url": "https://github.com/Anthrixai/n8n-nodes-anthrix/issues"

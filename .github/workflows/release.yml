@@ -47,7 +47,7 @@ jobs:
           NPM_CONFIG_PROVENANCE: 'true'
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-            npm publish --dry-run --access public
+            npm publish --dry-run --access public --ignore-scripts
           else
-            npm publish --provenance --access public
+            npm publish --provenance --access public --ignore-scripts
           fi
