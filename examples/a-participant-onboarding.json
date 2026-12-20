@@ -1,0 +1,167 @@
+{
+  "name": "Anthrix Example A — Participant Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-new-lead",
+        "responseMode": "onReceived"
+      },
+      "id": "a1",
+      "name": "CRM Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "participant",
+        "operation": "create",
+        "participantName": "={{ $json.body.name }}",
+        "participantEmail": "={{ $json.body.email }}",
+        "participantPhone": "={{ $json.body.phone }}",
+        "participantCreateFields": {
+          "externalRef": "={{ $json.body.crmLeadId }}",
+          "idempotencyKey": "={{ 'participant-' + $json.body.crmLeadId }}"
+        }
+      },
+      "id": "a2",
+      "name": "Anthrix Create Participant",
+      "type": "n8n-nodes-anthrix.anthrix",
+      "typeVersion": 1,
+      "position": [
+        480,
+        300
+      ],
+      "credentials": {
+        "anthrixApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Anthrix API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "enrollment",
+        "operation": "enroll",
+        "enrollmentCampaignId": "REPLACE_WITH_CAMPAIGN_UUID",
+        "participantSource": "existing",
+        "enrollParticipantId": "={{ $json.participant.id }}",
+        "enrollmentFields": {
+          "contextJson": "={{ JSON.stringify({ company: $('CRM Lead Webhook').item.json.body.company || '' }) }}",
+          "externalRef": "={{ $('CRM Lead Webhook').item.json.body.crmLeadId }}",
+          "idempotencyKey": "={{ 'enroll-' + $('CRM Lead Webhook').item.json.body.crmLeadId }}"
+        }
+      },
+      "id": "a3",
+      "name": "Anthrix Enroll Participant",
+      "type": "n8n-nodes-anthrix.anthrix",
+      "typeVersion": 1,
+      "position": [
+        720,
+        300
+      ],
+      "credentials": {
+        "anthrixApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Anthrix API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "invitation",
+        "operation": "createOrEnsure",
+        "invitationCampaignId": "REPLACE_WITH_CAMPAIGN_UUID",
+        "campaignParticipantId": "={{ $json.enrollment.id }}",
+        "invitationCreateFields": {
+          "idempotencyKey": "={{ 'invite-' + $json.enrollment.id }}"
+        }
+      },
+      "id": "a4",
+      "name": "Anthrix Get or Create Invitation",
+      "type": "n8n-nodes-anthrix.anthrix",
+      "typeVersion": 1,
+      "position": [
+        960,
+        300
+      ],
+      "credentials": {
+        "anthrixApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Anthrix API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.example.com/email/send",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $('CRM Lead Webhook').item.json.body.email, subject: 'Your Anthrix Session Invitation', invitationUrl: $json.invitation.url }) }}"
+      },
+      "id": "a5",
+      "name": "Send Invitation Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "CRM Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Anthrix Create Participant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthrix Create Participant": {
+      "main": [
+        [
+          {
+            "node": "Anthrix Enroll Participant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthrix Enroll Participant": {
+      "main": [
+        [
+          {
+            "node": "Anthrix Get or Create Invitation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthrix Get or Create Invitation": {
+      "main": [
+        [
+          {
+            "node": "Send Invitation Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

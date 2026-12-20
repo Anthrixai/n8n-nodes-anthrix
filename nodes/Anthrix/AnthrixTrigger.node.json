@@ -1,0 +1,22 @@
+{
+  "node": "n8n-nodes-anthrix.anthrixTrigger",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": [
+    "Communication",
+    "Sales",
+    "Marketing & Content"
+  ],
+  "resources": {
+    "credentialDocumentation": [
+      {
+        "url": "https://github.com/Anthrixai/n8n-nodes-anthrix#authentication"
+      }
+    ],
+    "primaryDocumentation": [
+      {
+        "url": "https://github.com/Anthrixai/n8n-nodes-anthrix#anthrix-trigger-node"
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "name": "Anthrix Example C — In-Call Order Lookup Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "anthrix-in-call-order-lookup",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode"
+      },
+      "id": "c1",
+      "name": "Anthrix In-Call Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://orders.example.com/api/orders/' + encodeURIComponent($json.body.orderId || '') }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "c2",
+      "name": "Fetch Order Details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, orderId: $json.id, status: $json.status, estimatedDelivery: $json.estimatedDelivery }) }}"
+      },
+      "id": "c3",
+      "name": "Return Structured Result to Digital Human",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Anthrix In-Call Webhook": {
+      "main": [
+        [
+          {
+            "node": "Fetch Order Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Order Details": {
+      "main": [
+        [
+          {
+            "node": "Return Structured Result to Digital Human",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

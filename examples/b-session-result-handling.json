@@ -1,0 +1,85 @@
+{
+  "name": "Anthrix Example B — Session Result Handling",
+  "nodes": [
+    {
+      "parameters": {
+        "event": "session.data_ready",
+        "subscriptionMode": "manual",
+        "options": {
+          "timestampToleranceSeconds": 300,
+          "rejectReplayedEvents": true
+        }
+      },
+      "id": "b1",
+      "name": "Anthrix Trigger",
+      "type": "n8n-nodes-anthrix.anthrixTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "credentials": {
+        "anthrixApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Anthrix API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.example.com/api/anthrix-results",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ eventId: $json.id, sessionId: $json.data.sessionId, summary: $json.data.summary, answers: $json.data.answers }) }}"
+      },
+      "id": "b2",
+      "name": "Update CRM Record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.example.com/services/REPLACE_WITH_TEAM_WEBHOOK",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'Anthrix session completed: ' + $json.data.sessionId + ' — ' + ($json.data.summary || 'Ready for review') }) }}"
+      },
+      "id": "b3",
+      "name": "Notify Internal Team",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        380
+      ]
+    }
+  ],
+  "connections": {
+    "Anthrix Trigger": {
+      "main": [
+        [
+          {
+            "node": "Update CRM Record",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Internal Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

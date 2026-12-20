@@ -1,0 +1,114 @@
+{
+  "name": "Anthrix Example D — Bulk Onboarding",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    batchId: 'batch-2026-12-20-001',\n    items: [\n      {\n        participant: { name: 'Asha Verma', email: 'asha@example.com', phone: '+919999900011' },\n        externalRef: 'crm_1001',\n        context: { segment: 'enterprise' }\n      },\n      {\n        participant: { name: 'Rohan Mehta', email: 'rohan@example.com', phone: '+919999900012' },\n        externalRef: 'crm_1002',\n        context: { segment: 'growth' }\n      }\n    ]\n  }\n}];"
+      },
+      "id": "d2",
+      "name": "Prepare Batch Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "enrollment",
+        "operation": "bulkEnroll",
+        "enrollmentCampaignId": "REPLACE_WITH_CAMPAIGN_UUID",
+        "bulkEnrollItems": "={{ JSON.stringify($json.items) }}",
+        "bulkEnrollOptions": {
+          "idempotencyKey": "={{ 'bulk-enroll-' + $json.batchId }}",
+          "splitResults": true
+        }
+      },
+      "id": "d3",
+      "name": "Anthrix Bulk Enroll",
+      "type": "n8n-nodes-anthrix.anthrix",
+      "typeVersion": 1,
+      "position": [
+        740,
+        300
+      ],
+      "credentials": {
+        "anthrixApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Anthrix API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "d4",
+      "name": "Enrolled Successfully?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Batch Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Batch Items": {
+      "main": [
+        [
+          {
+            "node": "Anthrix Bulk Enroll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthrix Bulk Enroll": {
+      "main": [
+        [
+          {
+            "node": "Enrolled Successfully?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
